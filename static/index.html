@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>语音文件识别服务</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --success-color: #52c41a;
+            --danger-color: #f5222d;
+            --warning-color: #faad14;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            padding: 20px 0;
+        }
+
+        .main-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header-section h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .header-section p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content-section {
+            padding: 40px;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            background: #fafafa;
+            margin-bottom: 30px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background: #f0f8ff;
+        }
+
+        .upload-area .btn {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            padding: 12px 24px;
+            border-radius: 8px;
+        }
+
+        .upload-area .btn i {
+            margin-right: 8px;
+        }
+
+        .upload-area p {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        
+        .model-selector {
+            margin-bottom: 30px;
+        }
+
+        .model-card {
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .model-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .model-card.selected {
+            border-color: var(--primary-color);
+            background: #f0f8ff;
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
+            color: white;
+            padding: 20px;
+        }
+
+        .result-content {
+            padding: 30px;
+        }
+
+        .transcription-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--success-color);
+        }
+
+        
+        .settings-panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner-grow {
+            width: 3rem;
+            height: 3rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-indicator.online {
+            background: var(--success-color);
+        }
+
+        .status-indicator.offline {
+            background: var(--danger-color);
+        }
+
+        .file-info {
+            background: #e8f4f8;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+        }
+
+        .timeline-segments {
+            margin-top: 20px;
+        }
+
+        .segment-item {
+            background: #f8f9fa;
+            border-left: 3px solid var(--primary-color);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .segment-time {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 600;
+        }
+
+        
+        .audio-player-section {
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary-color);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+
+        .audio-player-container {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        audio {
+            border-radius: 8px;
+            outline: none;
+        }
+
+        audio:focus {
+            outline: 2px solid var(--primary-color);
+        }
+
+        .form-range {
+            height: 6px;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+        }
+
+        .audio-controls {
+            border-top: 1px solid #e9ecef;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        .audio-info {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .header-section h1 {
+                font-size: 2rem;
+            }
+
+            .content-section {
+                padding: 20px;
+            }
+
+            .record-button {
+                width: 100px;
+                height: 100px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <!-- Header -->
+            <div class="header-section">
+                <h1><i class="bi bi-file-earmark-music"></i> 语音文件识别服务</h1>
+                <p>支持 Whisper 和 SenseVoice 模型的音频文件识别</p>
+                <div class="mt-3">
+                    <span class="status-indicator" id="serverStatus"></span>
+                    <span id="serverStatusText">检查服务器状态中...</span>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="content-section">
+                <!-- Model Selection -->
+                <div class="model-selector">
+                    <h4><i class="bi bi-cpu"></i> 选择识别模型</h4>
+                    <div class="row" id="modelCards">
+                        <!-- Model cards will be dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Audio Upload Section -->
+                <div class="upload-section">
+                    <h4><i class="bi bi-cloud-upload"></i> 上传音频文件</h4>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="fileInput" accept="audio/*" style="display: none;">
+                        <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                            <i class="bi bi-cloud-upload"></i> 选择音频文件
+                        </button>
+                        <p class="text-muted mb-1">或拖拽文件到此处 (支持 WAV, MP3, M4A, FLAC, OGG)</p>
+                        <p class="text-muted">最大文件大小: 10GB</p>
+                    </div>
+                    <div id="fileInfo" class="file-info" style="display: none;">
+                        <h6><i class="bi bi-file-earmark-music"></i> 文件信息</h6>
+                        <div id="fileDetails"></div>
+                    </div>
+
+                    <!-- Audio Player Section -->
+                    <div id="audioPlayerSection" class="audio-player-section" style="display: none;">
+                        <h6><i class="bi bi-play-circle"></i> 音频播放器</h6>
+                        <div class="audio-player-container">
+                            <audio id="audioPlayer" controls class="w-100">
+                                您的浏览器不支持音频播放。
+                            </audio>
+                            <div class="audio-controls mt-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">播放速度:</small>
+                                        <input type="range" id="playbackSpeed" class="form-range" min="0.5" max="2" step="0.1" value="1">
+                                        <small class="text-muted" id="speedValue">1.0x</small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">音量:</small>
+                                        <input type="range" id="volumeControl" class="form-range" min="0" max="1" step="0.1" value="1">
+                                        <small class="text-muted" id="volumeValue">100%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="audio-info mt-2">
+                                <small class="text-muted">
+                                    <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                
+                <!-- Settings Panel -->
+                <div class="settings-panel">
+                    <h5><i class="bi bi-gear"></i> 识别设置</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="languageSelect" class="form-label">识别语言</label>
+                                <select class="form-select" id="languageSelect">
+                                    <option value="zh">中文</option>
+                                    <option value="en">English</option>
+                                    <option value="ja">日本語</option>
+                                    <option value="ko">한국어</option>
+                                    <option value="auto">自动检测</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="taskSelect" class="form-label">任务类型</label>
+                                <select class="form-select" id="taskSelect">
+                                    <option value="transcribe">转录</option>
+                                    <option value="translate">翻译 (翻译为英文)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="temperatureSlider" class="form-label">
+                                    温度参数: <span id="temperatureValue">0.0</span>
+                                </label>
+                                <input type="range" class="form-range" id="temperatureSlider"
+                                       min="0" max="1" step="0.1" value="0">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="enableTimestamps" checked>
+                                <label class="form-check-label" for="enableTimestamps">
+                                    显示时间戳
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-success btn-lg w-100" id="startTranscription" disabled>
+                        <i class="bi bi-play-fill"></i> 开始识别
+                    </button>
+                </div>
+
+                <!-- Loading Section -->
+                <div class="loading-spinner" id="loadingSpinner">
+                    <div class="spinner-grow text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h5 class="mt-3">正在进行语音识别...</h5>
+                    <p class="text-muted">请稍候，这可能需要几秒钟</p>
+                </div>
+
+                <!-- Result Section -->
+                <div class="result-section" id="resultSection">
+                    <div class="result-card">
+                        <div class="result-header">
+                            <h5><i class="bi bi-check-circle"></i> 识别结果</h5>
+                        </div>
+                        <div class="result-content">
+                            <div class="mb-3">
+                                <strong>识别模型:</strong> <span id="resultModel"></span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>处理时间:</strong> <span id="processingTime"></span>
+                            </div>
+                            <div class="mb-3">
+                                <strong>识别语言:</strong> <span id="detectedLanguage"></span>
+                            </div>
+                            <div class="transcription-text" id="transcriptionText"></div>
+
+                            <div class="timeline-segments" id="timelineSegments">
+                                <!-- Timeline segments will be inserted here if timestamps are enabled -->
+                            </div>
+
+                            <div class="text-parts" id="textPartsContainer" style="margin-top: 20px; display: none;">
+                                <!-- Text parts will be inserted here for segmented audio -->
+                            </div>
+
+                            <div class="mt-4">
+                                <button class="btn btn-outline-primary" onclick="copyToClipboard()">
+                                    <i class="bi bi-clipboard"></i> 复制文本
+                                </button>
+                                <button class="btn btn-outline-success ms-2" onclick="downloadResult()">
+                                    <i class="bi bi-download"></i> 下载结果
+                                </button>
+                                <button class="btn btn-outline-secondary ms-2" onclick="resetAll()">
+                                    <i class="bi bi-arrow-clockwise"></i> 重新开始
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+        <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header">
+                <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                <strong class="me-auto">通知</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="toastMessage">
+                操作成功！
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
